@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>A Card For You — Zeesh Cards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Great Vibes", "Snell Roundhand", cursive;
+        --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        --font-ui: "Jost", "Segoe UI", system-ui, sans-serif;
+
+        /* Christmas palette (default) */
+        --bg-1: #04150d;
+        --bg-2: #07271a;
+        --bg-3: #0a1a2f;
+        --accent: #d4af37;
+        --accent-soft: #f3d97b;
+        --accent-2: #c0392b;
+        --card-bg: rgba(10, 32, 22, 0.72);
+        --card-border: rgba(212, 175, 55, 0.45);
+        --ink: #fdf6e3;
+        --ink-dim: #cfd8c9;
+        --panel-bg: #0b1f16;
+        --glow: rgba(243, 217, 123, 0.55);
+      }
+      body[data-theme="newyear"] {
+        --bg-1: #02061a;
+        --bg-2: #0a1030;
+        --bg-3: #131b4a;
+        --accent: #e8c766;
+        --accent-soft: #ffe9a8;
+        --accent-2: #7aa2ff;
+        --card-bg: rgba(8, 12, 38, 0.74);
+        --card-border: rgba(232, 199, 102, 0.5);
+        --ink: #fdf8ec;
+        --ink-dim: #c9cdea;
+        --panel-bg: #0a0f2e;
+        --glow: rgba(255, 233, 168, 0.55);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: var(--font-ui);
+        color: var(--ink);
+        min-height: 100dvh;
+        overflow-x: hidden;
+        background:
+          radial-gradient(120% 70% at 50% -10%, var(--bg-3) 0%, transparent 60%),
+          linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 55%, #010604 100%);
+        transition: background 0.8s ease;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      body[data-theme="newyear"] {
+        background:
+          radial-gradient(120% 70% at 50% -10%, var(--bg-3) 0%, transparent 60%),
+          linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 55%, #01020a 100%);
+      }
+
+      #sky {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ---------- string lights ---------- */
+      #lights {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%;
+        height: 86px;
+        z-index: 3;
+        pointer-events: none;
+        transition: opacity 0.8s ease;
+      }
+      body[data-theme="newyear"] #lights { opacity: 0.35; }
+      .bulb { animation: twinkle 1.6s ease-in-out infinite alternate; }
+      @keyframes twinkle {
+        from { opacity: 0.35; }
+        to   { opacity: 1; }
+      }
+
+      /* ---------- top controls ---------- */
+      .topbar {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 64px 14px 0;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      .theme-switch {
+        display: flex;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--card-border);
+        border-radius: 999px;
+        padding: 4px;
+        backdrop-filter: blur(6px);
+      }
+      .theme-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--ink-dim);
+        font-family: var(--font-ui);
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        padding: 8px 14px;
+        min-height: 40px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+      }
+      .theme-switch button[aria-pressed="true"] {
+        background: linear-gradient(160deg, var(--accent-soft), var(--accent));
+        color: #231a02;
+        font-weight: 600;
+        box-shadow: 0 0 14px var(--glow);
+      }
+      .icon-btn {
+        flex: 0 0 auto;
+        width: 44px; height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--card-border);
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+        color: var(--accent-soft);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+      .icon-btn:active { transform: scale(0.92); }
+      .icon-btn svg { width: 22px; height: 22px; }
+      .icon-btn .wave { display: none; }
+      .icon-btn.muted .wave { display: block; }
+      .icon-btn.muted .note { opacity: 0.35; }
+
+      main {
+        position: relative;
+        z-index: 4;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 10px 18px 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* ---------- envelope stage ---------- */
+      #envelope-stage {
+        margin-top: 6dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: opacity 0.7s ease, transform 0.7s ease;
+      }
+      #envelope-stage.gone {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+        pointer-events: none;
+        position: absolute;
+        visibility: hidden;
+      }
+      .env-scene {
+        perspective: 900px;
+        width: min(320px, 84vw);
+      }
+      .envelope {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1.55;
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        animation: floaty 3.2s ease-in-out infinite;
+      }
+      @keyframes floaty {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+      .env-back {
+        position: absolute; inset: 0;
+        border-radius: 10px;
+        background: linear-gradient(160deg, #7c1f1f, #5c1414);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(243, 217, 123, 0.25);
+      }
+      body[data-theme="newyear"] .env-back {
+        background: linear-gradient(160deg, #1b2456, #0d1338);
+      }
+      .letter {
+        position: absolute;
+        left: 7%; right: 7%; top: 9%;
+        height: 84%;
+        background: linear-gradient(180deg, #fffdf4, #f7ecd2);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding-bottom: 4%;
+        gap: 2px;
+        color: #5b4326;
+        transition: transform 0.85s cubic-bezier(0.22, 1.2, 0.36, 1) 0.35s;
+        z-index: 1;
+      }
+      .letter .for-label {
+        font-family: var(--font-ui);
+        font-size: 0.68rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #a07d3c;
+      }
+      .letter .for-name {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        line-height: 1.1;
+        color: #7c1f1f;
+        max-width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      body[data-theme="newyear"] .letter .for-name { color: #1b2456; }
+      .env-pocket {
+        position: absolute; inset: 0;
+        border-radius: 10px;
+        background: linear-gradient(200deg, #962828, #6d1818);
+        clip-path: polygon(0 22%, 50% 58%, 100% 22%, 100% 100%, 0 100%);
+        z-index: 2;
+        box-shadow: inset 0 0 0 1px rgba(243, 217, 123, 0.2);
+      }
+      body[data-theme="newyear"] .env-pocket {
+        background: linear-gradient(200deg, #27336e, #131c49);
+      }
+      .env-flap {
+        position: absolute;
+        left: 0; right: 0; top: 0;
+        height: 52%;
+        background: linear-gradient(180deg, #a52f2f, #7c1f1f);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        transform-origin: top center;
+        transition: transform 0.6s ease;
+        z-index: 3;
+        border-radius: 10px 10px 0 0;
+      }
+      body[data-theme="newyear"] .env-flap {
+        background: linear-gradient(180deg, #2e3d85, #1b2456);
+      }
+      .seal {
+        position: absolute;
+        left: 50%; top: 47%;
+        transform: translate(-50%, -50%);
+        width: 58px; height: 58px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, var(--accent-soft), var(--accent) 70%);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(120, 84, 10, 0.35);
+        display: grid;
+        place-items: center;
+        z-index: 4;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      .seal svg { width: 30px; height: 30px; fill: #6d4c05; }
+      .envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
+      .envelope.open .letter { transform: translateY(-46%) scale(1.04); }
+      .envelope.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      .envelope.open { animation: none; }
+
+      .tap-hint {
+        margin-top: 30px;
+        font-family: var(--font-serif);
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--accent-soft);
+        text-shadow: 0 0 18px var(--glow);
+        animation: pulse-hint 1.8s ease-in-out infinite;
+        text-align: center;
+      }
+      @keyframes pulse-hint {
+        0%, 100% { opacity: 0.65; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.05); }
+      }
+      .tap-sub {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: var(--ink-dim);
+        text-align: center;
+      }
+
+      /* ---------- card ---------- */
+      #card {
+        width: 100%;
+        max-width: 520px;
+        margin-top: 2dvh;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 22px;
+        padding: 30px 24px 34px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 44px rgba(0, 0, 0, 0.25), inset 0 0 60px rgba(255, 255, 255, 0.03);
+        opacity: 0;
+        transform: translateY(46px) scale(0.96);
+        pointer-events: none;
+        position: absolute;
+        visibility: hidden;
+      }
+      #card.show {
+        position: relative;
+        visibility: visible;
+        pointer-events: auto;
+        animation: card-in 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes card-in {
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .card-el {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      #card.show .card-el { animation: rise 0.8s ease forwards; }
+      #card.show .card-el:nth-child(1) { animation-delay: 0.15s; }
+      #card.show .card-el:nth-child(2) { animation-delay: 0.35s; }
+      #card.show .card-el:nth-child(3) { animation-delay: 0.55s; }
+      #card.show .card-el:nth-child(4) { animation-delay: 0.8s; }
+      #card.show .card-el:nth-child(5) { animation-delay: 1s; }
+      @keyframes rise {
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .tree-wrap { display: flex; justify-content: center; }
+      .tree-wrap svg { width: min(190px, 52vw); height: auto; }
+      .star-glow {
+        transform-origin: 100px 26px;
+        animation: star-pulse 2.2s ease-in-out infinite;
+      }
+      @keyframes star-pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.18); opacity: 0.85; }
+      }
+      .orn { animation: twinkle 2.4s ease-in-out infinite alternate; }
+
+      .ny-emblem { display: none; padding: 6px 0 2px; }
+      body[data-theme="newyear"] .ny-emblem { display: block; }
+      body[data-theme="newyear"] .tree-wrap { display: none; }
+      .ny-year {
+        font-family: var(--font-serif);
+        font-weight: 700;
+        font-size: clamp(3.4rem, 17vw, 5.2rem);
+        line-height: 1;
+        letter-spacing: 0.06em;
+        background: linear-gradient(180deg, #fff3c4 10%, var(--accent) 55%, #9a7414 95%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 16px rgba(232, 199, 102, 0.35));
+      }
+      .ny-sub {
+        font-family: var(--font-ui);
+        letter-spacing: 0.42em;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        color: var(--ink-dim);
+        margin-top: 6px;
+      }
+
+      h1.headline {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(2.5rem, 11.5vw, 3.6rem);
+        line-height: 1.15;
+        margin: 14px 0 4px;
+        color: var(--ink);
+        text-shadow: 0 2px 24px var(--glow);
+        overflow-wrap: break-word;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px auto 16px;
+        max-width: 260px;
+        color: var(--accent);
+      }
+      .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      }
+      .divider svg { width: 16px; height: 16px; fill: var(--accent); flex: 0 0 auto; }
+      .message {
+        font-family: var(--font-serif);
+        font-size: clamp(1.2rem, 5.2vw, 1.42rem);
+        font-weight: 500;
+        line-height: 1.55;
+        color: var(--ink);
+        margin: 0 auto;
+        max-width: 42ch;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+      }
+      .from-line {
+        margin-top: 22px;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 7vw, 2rem);
+        color: var(--accent-soft);
+      }
+      .from-line .dash { font-family: var(--font-serif); font-size: 0.7em; color: var(--ink-dim); }
+
+      /* ---------- customize ---------- */
+      #customize-btn {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--card-border);
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        color: var(--accent-soft);
+        font-family: var(--font-ui);
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        padding: 10px 16px;
+        min-height: 44px;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      }
+      #customize-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+      #panel {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 30;
+        background: var(--panel-bg);
+        border-top: 1px solid var(--card-border);
+        border-radius: 20px 20px 0 0;
+        padding: 18px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        max-height: 82dvh;
+        overflow-y: auto;
+        transform: translateY(105%);
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.6);
+      }
+      #panel.open { transform: translateY(0); }
+      .panel-inner { max-width: 520px; margin: 0 auto; }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .panel-head h2 {
+        font-family: var(--font-serif);
+        font-size: 1.3rem;
+        margin: 0;
+        color: var(--ink);
+      }
+      .panel-close {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--card-border);
+        background: transparent;
+        color: var(--ink-dim);
+        font-size: 1.1rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .panel-note { font-size: 0.82rem; color: var(--ink-dim); margin: 0 0 14px; line-height: 1.45; }
+      .field { margin-bottom: 12px; }
+      .field label {
+        display: block;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-soft);
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+      .field input[type="text"], .field textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        color: var(--ink);
+        font-family: var(--font-ui);
+        font-size: 1rem;
+        padding: 11px 12px;
+        min-height: 44px;
+      }
+      .field textarea { min-height: 76px; resize: vertical; font-family: var(--font-serif); font-size: 1.08rem; }
+      .field input:focus, .field textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .theme-pick { display: flex; gap: 8px; }
+      .theme-pick button {
+        flex: 1;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--ink-dim);
+        font-family: var(--font-ui);
+        font-size: 0.92rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .theme-pick button[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: rgba(212, 175, 55, 0.16);
+        color: var(--accent-soft);
+      }
+      .link-row { display: flex; gap: 8px; }
+      .link-row input {
+        flex: 1;
+        min-width: 0;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        color: var(--ink-dim);
+        font-size: 0.8rem;
+        padding: 10px;
+        min-height: 44px;
+      }
+      #copy-btn {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(160deg, var(--accent-soft), var(--accent));
+        color: #231a02;
+        font-family: var(--font-ui);
+        font-weight: 600;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+      #copy-btn.copied { background: #2e7d4f; color: #eafff2; }
+      .open-hint { font-size: 0.78rem; color: var(--ink-dim); margin-top: 8px; }
+
+      @media (min-width: 700px) {
+        #lights { height: 100px; }
+        .topbar { padding-top: 76px; }
+        #card { padding: 40px 40px 44px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="christmas">
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <svg id="lights" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+    <div class="topbar">
+      <div class="theme-switch" role="group" aria-label="Card theme">
+        <button type="button" id="tab-christmas" aria-pressed="true">Christmas</button>
+        <button type="button" id="tab-newyear" aria-pressed="false">New Year 2027</button>
+      </div>
+      <button type="button" class="icon-btn" id="mute-btn" aria-label="Mute music" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path class="note" d="M9 18.5a2.75 2.75 0 1 1-1.6-2.5V5.2c0-.4.27-.76.66-.87l9-2.57A1 1 0 0 1 18.3 2.7v11.05a2.75 2.75 0 1 1-1.6-2.5V4.6L9 6.8v11.7z"/>
+          <path class="wave" d="M3.6 3.6 20.4 20.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
+    </div>
+
+    <main>
+      <!-- Envelope / closed state -->
+      <section id="envelope-stage" aria-label="Sealed card">
+        <div class="env-scene">
+          <button type="button" class="envelope" id="envelope" aria-label="Tap to open your card">
+            <span class="env-back"></span>
+            <span class="letter">
+              <span class="for-label">A card for</span>
+              <span class="for-name" id="letter-name">Friend</span>
+            </span>
+            <span class="env-pocket"></span>
+            <span class="env-flap"></span>
+            <span class="seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 1.8l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17l-6 3.2 1.3-6.7-5-4.7 6.8-.8z"/></svg>
+            </span>
+          </button>
+        </div>
+        <p class="tap-hint">Tap to open</p>
+        <p class="tap-sub">Someone sent you a little bit of magic.</p>
+      </section>
+
+      <!-- Opened card -->
+      <article id="card" aria-label="Greeting card">
+        <div class="card-el tree-wrap" aria-hidden="true">
+          <svg viewBox="0 0 200 250" role="img" aria-label="Christmas tree">
+            <ellipse cx="100" cy="238" rx="82" ry="10" fill="#ffffff" opacity="0.14"/>
+            <g class="star-glow">
+              <circle cx="100" cy="26" r="17" fill="#f3d97b" opacity="0.28"/>
+              <path d="M100 8l4.6 10.4 11.3 1.3-8.3 7.7 2.2 11.1L100 33l-9.8 5.5 2.2-11.1-8.3-7.7 11.3-1.3z" fill="#f6dd7e" stroke="#d4af37" stroke-width="1.4"/>
+            </g>
+            <path d="M100 34 L136 96 L64 96 Z" fill="#14532d"/>
+            <path d="M100 74 L148 148 L52 148 Z" fill="#166534"/>
+            <path d="M100 118 L160 204 L40 204 Z" fill="#15803d"/>
+            <path d="M64 96 Q100 116 136 96" fill="none" stroke="#d4af37" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round" opacity="0.9"/>
+            <path d="M52 148 Q100 170 148 148" fill="none" stroke="#d4af37" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round" opacity="0.9"/>
+            <path d="M44 200 Q100 224 156 200" fill="none" stroke="#d4af37" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round" opacity="0.9"/>
+            <g>
+              <circle class="orn" cx="88" cy="82" r="5" fill="#e04536"/>
+              <circle class="orn" cx="116" cy="92" r="5" fill="#f3d97b" style="animation-delay:.4s"/>
+              <circle class="orn" cx="100" cy="112" r="5.5" fill="#7aa2ff" style="animation-delay:.8s"/>
+              <circle class="orn" cx="76" cy="132" r="5" fill="#f3d97b" style="animation-delay:1.1s"/>
+              <circle class="orn" cx="126" cy="136" r="5" fill="#e04536" style="animation-delay:.2s"/>
+              <circle class="orn" cx="96" cy="156" r="5.5" fill="#ff9ecf" style="animation-delay:1.5s"/>
+              <circle class="orn" cx="66" cy="176" r="5" fill="#7aa2ff" style="animation-delay:.6s"/>
+              <circle class="orn" cx="134" cy="180" r="5" fill="#f3d97b" style="animation-delay:1.3s"/>
+              <circle class="orn" cx="104" cy="188" r="5" fill="#e04536" style="animation-delay:.9s"/>
+              <circle class="orn" cx="84" cy="196" r="4.5" fill="#8be0a4" style="animation-delay:1.8s"/>
+            </g>
+            <rect x="91" y="204" width="18" height="22" rx="3" fill="#7c4a21"/>
+            <g>
+              <rect x="42" y="218" width="24" height="18" rx="2" fill="#c0392b"/>
+              <rect x="51" y="218" width="6" height="18" fill="#f3d97b"/>
+              <rect x="42" y="224" width="24" height="5" fill="#f3d97b"/>
+              <rect x="136" y="220" width="20" height="15" rx="2" fill="#1d4ed8"/>
+              <rect x="143" y="220" width="5" height="15" fill="#f3d97b"/>
+              <rect x="136" y="225" width="20" height="4" fill="#f3d97b"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-el ny-emblem" aria-hidden="true">
+          <div class="ny-year">2027</div>
+          <div class="ny-sub">A brand new beginning</div>
+        </div>
+
+        <h1 class="card-el headline" id="headline">Merry Christmas, Friend!</h1>
+
+        <div class="card-el">
+          <div class="divider" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 1.8l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17l-6 3.2 1.3-6.7-5-4.7 6.8-.8z"/></svg>
+          </div>
+          <p class="message" id="message">Wishing you warmth, laughter, and a season full of little miracles.</p>
+        </div>
+
+        <p class="card-el from-line"><span class="dash">— From&nbsp;</span><span id="from-name">A Friend</span></p>
+      </article>
+    </main>
+
+    <button type="button" id="customize-btn" aria-expanded="false" aria-controls="panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 2.6a2.1 2.1 0 0 1 3 3L8.2 19.8a3 3 0 0 1-1.3.8L3 21.7l1.1-3.9c.13-.5.4-.93.8-1.3L19.4 2.6zM7 20.1l-.7.2.2-.7L7 20.1z"/></svg>
+      Customize
+    </button>
+
+    <section id="panel" aria-label="Customize this card" aria-hidden="true">
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2>Make it personal</h2>
+          <button type="button" class="panel-close" id="panel-close" aria-label="Close customize panel">✕</button>
+        </div>
+        <p class="panel-note">Fill in the details, then copy the link and send it — the card opens with their name on it.</p>
+
+        <div class="field">
+          <label for="in-name">Recipient's name</label>
+          <input type="text" id="in-name" maxlength="40" autocomplete="off" placeholder="Emma" />
+        </div>
+        <div class="field">
+          <label for="in-from">From</label>
+          <input type="text" id="in-from" maxlength="40" autocomplete="off" placeholder="John" />
+        </div>
+        <div class="field">
+          <label for="in-msg">Message</label>
+          <textarea id="in-msg" maxlength="300" placeholder="Write your message…"></textarea>
+        </div>
+        <div class="field">
+          <label>Theme</label>
+          <div class="theme-pick">
+            <button type="button" id="pick-christmas" aria-pressed="true">Christmas</button>
+            <button type="button" id="pick-newyear" aria-pressed="false">New Year 2027</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="out-link">Your card link</label>
+          <div class="link-row">
+            <input type="text" id="out-link" readonly />
+            <button type="button" id="copy-btn">Copy link</button>
+          </div>
+          <p class="open-hint">Tip: open the copied link in a fresh tab to see exactly what they'll see.</p>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DEFAULTS = {
+          name: "Friend",
+          from: "A Friend",
+          msg: "Wishing you warmth, laughter, and a season full of little miracles.",
+          theme: "christmas"
+        };
+
+        function readParams() {
+          var p = new URLSearchParams(window.location.search);
+          var theme = (p.get("theme") || "").toLowerCase();
+          if (theme === "newyear" || theme === "new-year" || theme === "ny" || theme === "new_year") theme = "newyear";
+          else theme = "christmas";
+          return {
+            name: (p.get("name") || "").trim() || DEFAULTS.name,
+            from: (p.get("from") || "").trim() || DEFAULTS.from,
+            msg: (p.get("msg") || "").trim() || DEFAULTS.msg,
+            theme: theme
+          };
+        }
+
+        var state = readParams();
+        var opened = false;
+        var muted = false;
+
+        var $ = function (id) { return document.getElementById(id); };
+        var headlineEl = $("headline"),
+            messageEl = $("message"),
+            fromEl = $("from-name"),
+            letterNameEl = $("letter-name");
+
+        function applyState() {
+          document.body.setAttribute("data-theme", state.theme);
+          headlineEl.textContent = state.theme === "newyear"
+            ? "Happy New Year 2027, " + state.name + "!"
+            : "Merry Christmas, " + state.name + "!";
+          messageEl.textContent = state.msg;
+          fromEl.textContent = state.from;
+          letterNameEl.textContent = state.name;
+          $("tab-christmas").setAttribute("aria-pressed", state.theme === "christmas" ? "true" : "false");
+          $("tab-newyear").setAttribute("aria-pressed", state.theme === "newyear" ? "true" : "false");
+          $("pick-christmas").setAttribute("aria-pressed", state.theme === "christmas" ? "true" : "false");
+          $("pick-newyear").setAttribute("aria-pressed", state.theme === "newyear" ? "true" : "false");
+          updateLink();
+          setCanvasMode(state.theme);
+        }
+
+        function setTheme(t) {
+          state.theme = t;
+          applyState();
+          if (t === "newyear") burstConfetti();
+        }
+
+        /* ---------- generated link ---------- */
+        function buildLink() {
+          var base = window.location.href.split("?")[0].split("#")[0];
+          var q = new URLSearchParams();
+          q.set("name", state.name);
+          q.set("from", state.from);
+          q.set("msg", state.msg);
+          q.set("theme", state.theme);
+          return base + "?" + q.toString();
+        }
+        function updateLink() {
+          $("out-link").value = buildLink();
+        }
+
+        /* ---------- string lights ---------- */
+        (function buildLights() {
+          var svg = $("lights");
+          var NS = "http://www.w3.org/2000/svg";
+          var W = 1200, strands = [
+            { y: 2, sag: 46 },
+            { y: 26, sag: 34 }
+          ];
+          var colors = ["#ff5a4e", "#f3d97b", "#57d977", "#6ea8ff", "#ff9ecf"];
+          strands.forEach(function (s, si) {
+            var wire = document.createElementNS(NS, "path");
+            wire.setAttribute("d", "M-10 " + s.y + " Q " + (W / 2) + " " + (s.y + s.sag * 2) + " " + (W + 10) + " " + s.y);
+            wire.setAttribute("fill", "none");
+            wire.setAttribute("stroke", "rgba(255,255,255,0.28)");
+            wire.setAttribute("stroke-width", "1.6");
+            svg.appendChild(wire);
+            var n = 15;
+            for (var i = 0; i < n; i++) {
+              var t = (i + 0.5) / n;
+              var x = t * W;
+              var y = (1 - t) * (1 - t) * s.y + 2 * (1 - t) * t * (s.y + s.sag * 2) + t * t * s.y;
+              var g = document.createElementNS(NS, "g");
+              var drop = document.createElementNS(NS, "line");
+              drop.setAttribute("x1", x); drop.setAttribute("y1", y);
+              drop.setAttribute("x2", x); drop.setAttribute("y2", y + 7);
+              drop.setAttribute("stroke", "rgba(255,255,255,0.35)");
+              drop.setAttribute("stroke-width", "1.4");
+              g.appendChild(drop);
+              var bulb = document.createElementNS(NS, "circle");
+              var c = colors[(i + si * 2) % colors.length];
+              bulb.setAttribute("cx", x);
+              bulb.setAttribute("cy", y + 13);
+              bulb.setAttribute("r", 6);
+              bulb.setAttribute("fill", c);
+              bulb.setAttribute("class", "bulb");
+              bulb.setAttribute("style", "filter: drop-shadow(0 0 7px " + c + "); animation-delay:" + ((i * 0.23 + si * 0.7) % 1.6).toFixed(2) + "s");
+              g.appendChild(bulb);
+              svg.appendChild(g);
+            }
+          });
+          svg.setAttribute("viewBox", "0 0 1200 86");
+        })();
+
+        /* ---------- canvas: snow & fireworks ---------- */
+        var canvas = $("sky"), ctx = canvas.getContext("2d");
+        var W = 0, H = 0, mode = "snow";
+        var flakes = [], rockets = [], sparks = [], confetti = [];
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var lastLaunch = 0;
+
+        function resize() {
+          W = canvas.width = window.innerWidth;
+          H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function makeFlakes() {
+          flakes = [];
+          var count = Math.min(130, Math.floor(W / 7));
+          for (var i = 0; i < count; i++) {
+            flakes.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: 0.8 + Math.random() * 2.4,
+              s: 0.35 + Math.random() * 0.95,
+              drift: Math.random() * Math.PI * 2,
+              ds: 0.004 + Math.random() * 0.012,
+              o: 0.35 + Math.random() * 0.6
+            });
+          }
+        }
+        makeFlakes();
+
+        function setCanvasMode(theme) {
+          mode = theme === "newyear" ? "fireworks" : "snow";
+          if (mode === "snow") { rockets = []; sparks = []; }
+        }
+
+        function launchRocket() {
+          rockets.push({
+            x: W * (0.12 + Math.random() * 0.76),
+            y: H + 6,
+            vy: -(8.5 + Math.random() * 3.5),
+            target: H * (0.14 + Math.random() * 0.3),
+            hue: [45, 50, 210, 350, 150][Math.floor(Math.random() * 5)]
+          });
+        }
+        function explode(r) {
+          var n = 46 + Math.floor(Math.random() * 30);
+          for (var i = 0; i < n; i++) {
+            var a = (Math.PI * 2 * i) / n + Math.random() * 0.15;
+            var sp = 1.6 + Math.random() * 3.4;
+            sparks.push({
+              x: r.x, y: r.y,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              life: 1, decay: 0.008 + Math.random() * 0.012,
+              hue: r.hue, r: 1.4 + Math.random() * 1.4
+            });
+          }
+        }
+        function burstConfetti() {
+          if (reduced) return;
+          var colors = ["#f3d97b", "#e8c766", "#ffffff", "#7aa2ff", "#ff9ecf"];
+          for (var i = 0; i < 60; i++) {
+            confetti.push({
+              x: W / 2 + (Math.random() - 0.5) * W * 0.5,
+              y: H * 0.3,
+              vx: (Math.random() - 0.5) * 5,
+              vy: -(2 + Math.random() * 5),
+              size: 4 + Math.random() * 5,
+              rot: Math.random() * Math.PI,
+              vr: (Math.random() - 0.5) * 0.25,
+              color: colors[i % colors.length],
+              life: 1
+            });
+          }
+        }
+
+        function frame(now) {
+          ctx.clearRect(0, 0, W, H);
+          var i, p;
+          if (mode === "snow") {
+            ctx.fillStyle = "#ffffff";
+            for (i = 0; i < flakes.length; i++) {
+              p = flakes[i];
+              p.y += p.s;
+              p.drift += p.ds;
+              p.x += Math.sin(p.drift) * 0.5;
+              if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
+              if (p.x > W + 4) p.x = -4; else if (p.x < -4) p.x = W + 4;
+              ctx.globalAlpha = p.o;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          } else {
+            if (now - lastLaunch > 850 && rockets.length < 3) { launchRocket(); lastLaunch = now; }
+            for (i = rockets.length - 1; i >= 0; i--) {
+              p = rockets[i];
+              p.y += p.vy;
+              ctx.globalAlpha = 0.9;
+              ctx.fillStyle = "#ffe9a8";
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 0.35;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y + 8, 1.4, 0, Math.PI * 2);
+              ctx.fill();
+              if (p.y <= p.target) { explode(p); rockets.splice(i, 1); }
+            }
+            for (i = sparks.length - 1; i >= 0; i--) {
+              p = sparks[i];
+              p.x += p.vx; p.y += p.vy;
+              p.vy += 0.028; p.vx *= 0.985; p.vy *= 0.99;
+              p.life -= p.decay;
+              if (p.life <= 0) { sparks.splice(i, 1); continue; }
+              ctx.globalAlpha = Math.max(p.life, 0);
+              ctx.fillStyle = "hsl(" + p.hue + ", 90%, 68%)";
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+          for (i = confetti.length - 1; i >= 0; i--) {
+            p = confetti[i];
+            p.x += p.vx; p.y += p.vy;
+            p.vy += 0.12; p.rot += p.vr;
+            p.life -= 0.006;
+            if (p.life <= 0 || p.y > H + 10) { confetti.splice(i, 1); continue; }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(p.life, 0);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(frame);
+        }
+        if (!reduced) requestAnimationFrame(frame);
+        else {
+          /* static snow dusting for reduced motion */
+          ctx.fillStyle = "#ffffff";
+          for (var i = 0; i < 60; i++) {
+            ctx.globalAlpha = 0.25 + Math.random() * 0.5;
+            ctx.beginPath();
+            ctx.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        /* ---------- music box (WebAudio) ---------- */
+        var audioCtx = null, masterGain = null, loopTimer = null;
+
+        var MELODIES = {
+          christmas: { tempo: 0.4, notes: [
+            [67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],
+            [74,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],
+            [76,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[71,1],
+            [69,.5],[69,.5],[67,.5],[67,.5],[74,1],[72,2]
+          ]},
+          newyear: { tempo: 0.46, notes: [
+            [60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],
+            [69,1],[65,1.5],[65,.5],[65,1],[69,1],[72,1.5],[74,.5],
+            [74,1],[72,1.5],[69,.5],[69,1],[67,1.5],[65,.5],[67,1],
+            [69,1],[64,1.5],[64,.5],[64,1],[60,2]
+          ]}
+        };
+
+        function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+        function bell(freq, when, dur) {
+          var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o1.type = "sine"; o1.frequency.value = freq;
+          o2.type = "sine"; o2.frequency.value = freq * 3.01;
+          var g2 = audioCtx.createGain(); g2.gain.value = 0.18;
+          g.gain.setValueAtTime(0, when);
+          g.gain.linearRampToValueAtTime(0.5, when + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, when + Math.max(dur, 0.9));
+          o1.connect(g); o2.connect(g2); g2.connect(g);
+          g.connect(masterGain);
+          o1.start(when); o2.start(when);
+          o1.stop(when + Math.max(dur, 0.9) + 0.1);
+          o2.stop(when + Math.max(dur, 0.9) + 0.1);
+        }
+
+        function playMelody() {
+          if (!audioCtx || muted) return;
+          var mel = MELODIES[state.theme];
+          var t = audioCtx.currentTime + 0.06;
+          var total = 0;
+          mel.notes.forEach(function (n) {
+            bell(midiHz(n[0]), t + total, n[1] * mel.tempo * 1.6);
+            total += n[1] * mel.tempo;
+          });
+          if (loopTimer) clearTimeout(loopTimer);
+          loopTimer = setTimeout(playMelody, (total + 3.2) * 1000);
+        }
+
+        function startAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.55;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          playMelody();
+        }
+
+        var muteBtn = $("mute-btn");
+        function setMuted(m) {
+          muted = m;
+          muteBtn.classList.toggle("muted", m);
+          muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
+          muteBtn.setAttribute("aria-label", m ? "Unmute music" : "Mute music");
+          if (masterGain) masterGain.gain.value = m ? 0 : 0.55;
+          if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+          if (!m && opened) playMelody();
+        }
+        muteBtn.addEventListener("click", function () { setMuted(!muted); });
+
+        /* ---------- open the envelope ---------- */
+        var envelope = $("envelope");
+        envelope.addEventListener("click", function () {
+          if (opened) return;
+          opened = true;
+          startAudio();
+          envelope.classList.add("open");
+          envelope.setAttribute("aria-label", "Opening your card");
+          setTimeout(function () {
+            $("envelope-stage").classList.add("gone");
+            $("card").classList.add("show");
+            if (state.theme === "newyear") {
+              launchRocket(); launchRocket();
+              setTimeout(burstConfetti, 500);
+            }
+          }, reduced ? 60 : 1250);
+        });
+
+        /* ---------- theme tabs ---------- */
+        $("tab-christmas").addEventListener("click", function () { setTheme("christmas"); });
+        $("tab-newyear").addEventListener("click", function () { setTheme("newyear"); });
+        $("pick-christmas").addEventListener("click", function () { setTheme("christmas"); });
+        $("pick-newyear").addEventListener("click", function () { setTheme("newyear"); });
+
+        /* ---------- customize panel ---------- */
+        var panel = $("panel"), custBtn = $("customize-btn");
+        function setPanel(open) {
+          panel.classList.toggle("open", open);
+          panel.setAttribute("aria-hidden", open ? "false" : "true");
+          custBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        custBtn.addEventListener("click", function () {
+          setPanel(!panel.classList.contains("open"));
+        });
+        $("panel-close").addEventListener("click", function () { setPanel(false); });
+
+        var inName = $("in-name"), inFrom = $("in-from"), inMsg = $("in-msg");
+        inName.value = state.name === DEFAULTS.name ? "" : state.name;
+        inFrom.value = state.from === DEFAULTS.from ? "" : state.from;
+        inMsg.value = state.msg === DEFAULTS.msg ? "" : state.msg;
+        inName.placeholder = state.name;
+        inFrom.placeholder = state.from;
+
+        function syncFromPanel() {
+          state.name = inName.value.trim() || DEFAULTS.name;
+          state.from = inFrom.value.trim() || DEFAULTS.from;
+          state.msg = inMsg.value.trim() || DEFAULTS.msg;
+          applyState();
+        }
+        inName.addEventListener("input", syncFromPanel);
+        inFrom.addEventListener("input", syncFromPanel);
+        inMsg.addEventListener("input", syncFromPanel);
+
+        var copyBtn = $("copy-btn");
+        copyBtn.addEventListener("click", function () {
+          var link = buildLink();
+          function done() {
+            copyBtn.textContent = "Copied!";
+            copyBtn.classList.add("copied");
+            setTimeout(function () {
+              copyBtn.textContent = "Copy link";
+              copyBtn.classList.remove("copied");
+            }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(done, function () {
+              $("out-link").select();
+              try { document.execCommand("copy"); } catch (e) {}
+              done();
+            });
+          } else {
+            $("out-link").select();
+            try { document.execCommand("copy"); } catch (e) {}
+            done();
+          }
+        });
+
+        applyState();
+      })();
+    </script>
+  </body>
+</html>
